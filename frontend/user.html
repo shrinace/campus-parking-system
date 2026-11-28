@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Parking — Smart Campus Parking Management System</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="payments.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><div class="mark">🅿️</div><div><b>Smart Campus<br>Parking</b><small>User Dashboard</small></div></div>
+    <nav class="nav">
+      <button class="active" data-view="dashboard"><span class="ico">📊</span><span>Dashboard</span></button>
+      <button data-view="map"><span class="ico">🗺️</span><span>Parking Map</span></button>
+      <button data-view="reserve"><span class="ico">📌</span><span>Reserve Parking</span></button>
+      <button data-view="reservations"><span class="ico">🎫</span><span>My Reservations</span></button>
+      <button data-view="vehicles"><span class="ico">🚗</span><span>My Vehicles</span></button>
+      <button data-view="payments" title="Payments"><span class="ico">💳</span><span>Payments</span></button>
+      <button data-view="history"><span class="ico">🕘</span><span>Parking History</span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="who" id="whoBox"></div>
+      <button class="btn ghost sm block" onclick="logout()">🚪 <span>Sign out</span></button>
+    </div>
+  </aside>
+
+  <main>
+    <header class="top">
+      <h1 id="pageTitle">My Dashboard — Live Availability</h1>
+      <div class="top-right"><span class="badge b-acc">User</span><div class="clock" id="clock">—</div></div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section class="view active" id="view-dashboard">
+      <div id="payBanner"></div>
+      <div class="cards" id="statCards"></div>
+      <div class="panel"><h3>🚘 My Vehicles <span style="color:var(--mut);font-weight:400;font-size:12px">— tap a vehicle that is outside to reserve a space for it</span></h3><div class="fleet" id="fleet"></div></div>
+      <div class="panel">
+        <h3>🅿️ Available Parking Spaces</h3>
+        <table id="zoneTable"></table>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h3>Zone Occupancy (live)</h3><div id="zoneBars"></div></div>
+        <div class="panel"><h3>My Recent Activity</h3><table id="recentTx"></table></div>
+      </div>
+    </section>
+
+    <!-- MAP -->
+    <section class="view" id="view-map">
+      <div class="panel">
+        <div class="legend">
+          <span><i class="dot" style="background:var(--ok)"></i>Available</span>
+          <span><i class="dot" style="background:var(--bad)"></i>Occupied</span>
+          <span><i class="dot" style="background:var(--warn)"></i>Reserved</span>
+          <span style="margin-left:auto;color:var(--mut)">Click a slot for details · your own vehicles are outlined in blue</span>
+        </div>
+        <div id="mapZones"></div>
+      </div>
+    </section>
+
+    <!-- RESERVE -->
+    <section class="view" id="view-reserve">
+      <div class="panel" style="max-width:560px">
+        <h3>📌 New Reservation</h3>
+        <label>My Vehicle</label><select id="resVehicle" onchange="renderReserve()"></select>
+        <label>Parking Space</label><select id="resSpace"></select>
+        <button class="btn warn" id="resBtn" style="margin-top:14px" onclick="doReserve()">Reserve Space</button>
+        <div class="info" id="resInfo" style="display:none"></div>
+        <div class="msg" id="resMsg"></div>
+      </div>
+      <div class="panel" style="max-width:560px">
+        <h3>Reservation rules</h3>
+        <p style="color:var(--mut);font-size:12px;line-height:1.6">You can hold <b>one</b> reservation at a time. A vehicle can only use a bay in its own zone type (two-wheeler / four-wheeler). A vehicle that is already parked or reserved cannot be reserved again. Cancel your current reservation to book a different space.</p>
+      </div>
+    </section>
+
+    <!-- MY RESERVATIONS -->
+    <section class="view" id="view-reservations">
+      <div class="panel"><h3>🎫 My Reservations</h3><table id="resTable"></table></div>
+      <div class="panel"><h3>🅿️ My Vehicles Currently Parked</h3><table id="activeTable"></table></div>
+    </section>
+
+    <!-- MY VEHICLES -->
+    <section class="view" id="view-vehicles">
+      <div class="panel" style="max-width:560px">
+        <h3>➕ Register My Vehicle</h3>
+        <label>Plate Number</label><input id="vPlate" placeholder="e.g. KA-05-MX-4821">
+        <label>Vehicle type</label><div class="kinds" id="vKinds"></div>
+        <label>Colour</label><div class="swatches" id="vSw"></div>
+        <label>Real photo (optional) — upload a picture of your own vehicle</label><input type="file" id="vPhoto" accept="image/*" onchange="loadPhoto(this)">
+        <div class="stage" id="vPrev" style="margin-top:12px"></div>
+        <button class="btn" style="margin-top:14px" onclick="addVehicle()">Add Vehicle</button>
+        <div class="msg" id="vehMsg"></div>
+      </div>
+      <div class="panel"><h3>My Registered Vehicles</h3><table id="vehTable"></table></div>
+    </section>
+
+    <!-- PAYMENTS (demo only) -->
+    <section class="view" id="view-payments">
+      <div class="demo-strip">⚠ DEMO PAYMENT – NO REAL MONEY TRANSFERRED</div>
+      <div id="payError"></div>
+      <div class="cards" id="payCards"></div>
+      <div class="panel"><h3>🅿️ Parking Fee — Sessions to Pay</h3><div class="dues" id="payDues"><div class="loading"><span class="spin"></span> Loading your parking fees…</div></div></div>
+      <div class="panel"><h3>🧾 Payment History</h3><div class="table-wrap"><table class="stack" id="payHistory"><tr><td><div class="loading"><span class="spin"></span> Loading payment history…</div></td></tr></table></div></div>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="view" id="view-history">
+      <div class="cards" id="historyCards"></div>
+      <div class="panel"><h3>🕘 My Parking History</h3><table id="historyTable"></table></div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<script src="common.js"></script>
+<script src="payments-common.js"></script>
+<script src="user-payments.js"></script>
+<script src="user.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+/* =====================================================================
+   payments.css — styles for the DEMO payment screens (uses style.css colours)
+   ===================================================================== */
+main{min-width:0}
+.sidebar{flex-shrink:0}
+.demo-strip{font-size:11px;font-weight:700;letter-spacing:.4px;text-align:center;color:var(--warn);background:rgba(245,158,11,.12);
+  border:1px dashed rgba(245,158,11,.65);border-radius:9px;padding:8px 10px;margin-bottom:14px}
+.modal{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto}
+.m-actions{flex-wrap:wrap}
+.table-wrap{overflow-x:auto}
+table.stack .btn.sm{white-space:nowrap}
+.mono{font-family:Consolas,ui-monospace,monospace;font-size:12px;word-break:break-all}
+.mono *{font-family:inherit}
+small.why{display:block;color:var(--mut);font-size:11px;margin-top:3px}
+.pay-now{font-size:15px;padding:11px 20px}
+.pay-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px;padding:15px 18px;border-radius:13px;
+  border:1px solid rgba(34,197,94,.55);background:linear-gradient(90deg,rgba(34,197,94,.16),rgba(56,189,248,.08))}
+.pay-banner b{display:block;font-size:17px}
+.pay-banner span{font-size:12px;color:var(--mut)}
+.dues{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:14px}
+.dues>.empty{grid-column:1/-1}
+.due{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column}
+.due-head{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}
+.kv{gap:12px}
+.kv>:last-child{text-align:right;min-width:0}
+.due-amt{display:flex;justify-content:space-between;align-items:center;margin:12px 0;font-size:13px;color:var(--mut)}
+.due-amt b{font-size:28px;color:var(--ok)}
+.due-note{font-size:11px;color:var(--mut);margin-top:8px;text-align:center}
+.due .msg{margin:0 0 10px}
+.receipt .cap{font-size:12px;color:var(--mut)}
+.methods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.method{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:13px 8px;color:var(--txt);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:.15s}
+.method:hover,.method:focus-visible{border-color:var(--acc);outline:none;transform:translateY(-2px)}
+.method:disabled{opacity:.5;cursor:wait;transform:none}
+.method .m-ico{font-size:24px}
+.method b{font-size:13px}
+.method small{font-size:10px;color:var(--mut)}
+label.check{display:flex;align-items:center;gap:9px;cursor:pointer;margin-top:12px}
+label.check input{width:auto;accent-color:var(--bad)}
+.loading{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--mut);font-size:13px;padding:14px}
+.spin{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);display:inline-block;animation:spin .8s linear infinite}
+.spin.big{width:54px;height:54px;border-width:5px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.processing{display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 0}
+.processing span:last-child{font-size:12px;color:var(--mut)}
+.result{text-align:center;margin-bottom:10px}
+.result .tick{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;font-size:34px;font-weight:800;color:#fff;animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+.result.ok .tick{background:var(--ok)} .result.bad .tick{background:var(--bad)}
+.result h3{margin-top:10px;font-size:19px}
+.result .big{font-size:30px;font-weight:800}
+.result.ok .big{color:var(--ok)} .result.bad .big{color:var(--bad)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.filters input,.filters select{color-scheme:dark}
+.count{font-size:12px;color:var(--mut);margin-bottom:6px}
+
+/* receipt (white paper look, both on screen and in print) */
+.rc{background:#fff;color:#111;border-radius:10px;padding:18px}
+.rc-head b{display:block;font-size:18px}
+.rc-head span{font-size:12px;color:#555}
+.rc-demo{margin:12px 0;border:2px dashed #b45309;color:#92400e;font-weight:700;text-align:center;padding:7px;font-size:12px;border-radius:6px}
+.rc .rc-table{font-size:12px}
+.rc .rc-table th{color:#555;text-transform:none;letter-spacing:0;font-weight:400;font-size:12px;padding:5px 0;border-bottom:1px solid #e2e2e2}
+.rc .rc-table td{text-align:right;padding:5px 0 5px 8px;border-bottom:1px solid #e2e2e2;word-break:break-word}
+.rc tr:hover td{background:none}
+.rc-total{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:14px}
+.rc-total b{font-size:26px}
+.rc-foot{font-size:10px;color:#666;margin-top:10px}
+
+#printArea{display:none}
+@media print{
+  body.print-receipt{background:#fff;min-height:0}
+  body.print-receipt>*:not(#printArea){display:none!important}
+  body.print-receipt #printArea{display:block}
+  body.print-receipt .rc{max-width:520px;margin:0 auto;border:1px solid #999;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* ---------- small screens ---------- */
+@media(max-width:900px){
+  .nav button span.ico{display:inline-block}          /* keep the menu icons visible in the narrow sidebar */
+  .nav button{justify-content:center;padding:10px 0}
+  .sidebar{padding-left:8px;padding-right:8px}
+  .sidebar .logo{padding-left:5px;padding-right:0}
+  .sidebar .logo small{display:none}
+  .panel{overflow-x:auto}                             /* wide tables scroll inside their panel */
+}
+@media(max-width:700px){
+  main{padding:16px 12px}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card{padding:12px}
+  .card .val{font-size:22px}
+  /* payment tables become stacked cards */
+  table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
+  table.stack tr:first-child{display:none}
+  table.stack tr{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:6px 11px;margin-bottom:10px}
+  table.stack td{display:flex;justify-content:space-between;gap:10px;padding:6px 0;text-align:right}
+  table.stack td[data-label]::before{content:attr(data-label);color:var(--mut);font-size:11px;text-align:left;flex-shrink:0}
+  table.stack td>span{min-width:0;word-break:break-word}
+  table.stack td.empty{display:block;text-align:center}
+  .overlay{padding:10px}
+  .modal{padding:16px}
+}

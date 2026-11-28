@@ -1,0 +1,10 @@
+const r = require('express').Router();
+const c = require('../controllers/reservationController');
+const { asyncHandler: h } = require('../middleware/error');
+const { requireRole } = require('../middleware/auth');
+r.get('/', h(c.list));
+r.post('/', h(c.create));
+r.delete('/:id', h(c.cancel));
+r.post('/:id/cancel', h(c.cancel));
+r.post('/:id/start', requireRole('admin'), h(c.start));
+module.exports = r;

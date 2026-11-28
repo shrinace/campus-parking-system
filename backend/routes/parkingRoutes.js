@@ -1,0 +1,11 @@
+const r = require('express').Router();
+const c = require('../controllers/parkingController');
+const { asyncHandler: h } = require('../middleware/error');
+const { requireRole } = require('../middleware/auth');
+r.get('/zones', h(c.zones));
+r.get('/spaces', h(c.spaces));
+r.get('/spaces/availability', h(c.availability));
+r.post('/spaces', requireRole('admin'), h(c.add));
+r.patch('/spaces/:id/status', requireRole('admin'), h(c.setStatus));
+r.delete('/spaces/:id', requireRole('admin'), h(c.remove));
+module.exports = r;

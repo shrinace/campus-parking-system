@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin Console — Smart Campus Parking Management System</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="payments.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><div class="mark">🅿️</div><div><b>Smart Campus<br>Parking</b><small>Admin Dashboard</small></div></div>
+    <nav class="nav">
+      <button class="active" data-view="dashboard"><span class="ico">📊</span><span>Dashboard</span></button>
+      <button data-view="map"><span class="ico">🗺️</span><span>Parking Map</span></button>
+      <button data-view="entry"><span class="ico">🚗</span><span>Vehicle Entry</span></button>
+      <button data-view="exit"><span class="ico">🧾</span><span>Vehicle Exit</span></button>
+      <button data-view="reserve"><span class="ico">📌</span><span>Reservations</span></button>
+      <button data-view="users"><span class="ico">👥</span><span>Users</span></button>
+      <button data-view="vehicles"><span class="ico">🚙</span><span>Vehicles</span></button>
+      <button data-view="spaces"><span class="ico">🛠️</span><span>Parking Spaces</span></button>
+      <button data-view="payments" title="Payments"><span class="ico">💳</span><span>Payments</span></button>
+      <button data-view="reports"><span class="ico">📈</span><span>Reports & Revenue</span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="who"><b>Administrator</b>Signed in</div>
+      <button class="btn ghost sm block" onclick="logout()">🚪 <span>Sign out</span></button>
+    </div>
+  </aside>
+
+  <main>
+    <header class="top">
+      <h1 id="pageTitle">Dashboard — Live Availability</h1>
+      <div class="top-right"><span class="badge b-acc">Admin</span><div class="clock" id="clock">—</div></div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section class="view active" id="view-dashboard">
+      <div class="cards" id="statCards"></div>
+      <div class="panel"><h3>🚘 Vehicles on Campus <span style="color:var(--mut);font-weight:400;font-size:12px">— tap a parked vehicle to check out, or an outside one to park it</span></h3><div class="fleet" id="fleet"></div></div>
+      <div class="grid2">
+        <div class="panel">
+          <h3>Zone Occupancy (live)</h3>
+          <div id="zoneBars"></div>
+        </div>
+        <div class="panel">
+          <h3>Recent Transactions
+            <button class="btn sm ghost" style="float:right" onclick="simulateArrival()">⚡ Simulate Arrival</button>
+          </h3>
+          <table id="recentTx"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAP -->
+    <section class="view" id="view-map">
+      <div class="panel">
+        <div class="legend">
+          <span><i class="dot" style="background:var(--ok)"></i>Available</span>
+          <span><i class="dot" style="background:var(--bad)"></i>Occupied</span>
+          <span><i class="dot" style="background:var(--warn)"></i>Reserved</span>
+          <span style="margin-left:auto;color:var(--mut)">Click a slot for actions</span>
+        </div>
+        <p style="color:var(--mut);font-size:12px;margin-bottom:6px">🚗 Pick a vehicle below, then tap a glowing bay to park it directly.</p>
+        <div class="tray" id="mapTray"></div>
+        <div id="mapZones"></div>
+      </div>
+    </section>
+
+    <!-- ENTRY -->
+    <section class="view" id="view-entry">
+      <div class="panel" style="max-width:560px">
+        <h3>🚗 Register Vehicle Entry (Auto-Allocation)</h3>
+        <p style="color:var(--mut);font-size:12px">System finds the nearest available slot in the zone for the vehicle's type (two-wheeler / four-wheeler) and records entry time.</p>
+        <label>Select Vehicle (registered on campus)</label>
+        <select id="entryVehicle" onchange="entryHint()"></select>
+        <div class="stage" id="entryStage" style="margin-top:12px"></div>
+        <div id="entryHint" style="color:var(--mut);font-size:12px;margin-top:6px"></div>
+        <div class="fleet" id="entryGallery"></div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn ok" onclick="doEntry()">Find Space & Park</button>
+          <button class="btn ghost" onclick="switchView('vehicles')">+ Register New Vehicle</button>
+        </div>
+        <div class="msg" id="entryMsg"></div>
+      </div>
+    </section>
+
+    <!-- EXIT -->
+    <section class="view" id="view-exit">
+      <div class="panel">
+        <h3>🧾 Active Parked Vehicles — Checkout</h3>
+        <table id="activeTable"></table>
+      </div>
+    </section>
+
+    <!-- RESERVATIONS -->
+    <section class="view" id="view-reserve">
+      <div class="panel" style="max-width:560px">
+        <h3>📌 New Reservation <span style="color:var(--mut);font-weight:400;font-size:12px">— on behalf of a user</span></h3>
+        <label>Vehicle</label><select id="resVehicle" onchange="renderReserve()"></select>
+        <label>Parking Space</label><select id="resSpace"></select>
+        <button class="btn warn" style="margin-top:14px" onclick="doReserve()">Reserve Space</button>
+        <div class="msg" id="resMsg"></div>
+      </div>
+      <div class="panel">
+        <h3>All Reservations</h3>
+        <table id="resTable"></table>
+      </div>
+    </section>
+
+    <!-- USERS -->
+    <section class="view" id="view-users">
+      <div class="panel" style="max-width:560px">
+        <h3>➕ Register User</h3>
+        <label>Full Name</label><input id="uName" placeholder="e.g. Aisha Khan">
+        <label>Role</label>
+        <select id="uRole"><option>Student</option><option>Faculty</option><option>Staff</option><option>Visitor</option></select>
+        <label>Contact</label><input id="uContact" placeholder="phone / email">
+        <label>Email (used to sign in)</label><input id="uEmail" type="email" placeholder="name@campus.edu" autocomplete="off">
+        <label>Initial password</label><input id="uPass" type="password" placeholder="min 8 characters, letters + a number" autocomplete="new-password">
+        <button class="btn" style="margin-top:14px" onclick="addUser()">Add User</button>
+        <div class="msg" id="userMsg"></div>
+      </div>
+      <div class="panel"><h3>Registered Users</h3><table id="userTable"></table></div>
+    </section>
+
+    <!-- VEHICLES -->
+    <section class="view" id="view-vehicles">
+      <div class="panel" style="max-width:560px">
+        <h3>➕ Register Vehicle</h3>
+        <label>Owner</label><select id="vOwner"></select>
+        <label>Plate Number</label><input id="vPlate" placeholder="e.g. KA-05-MX-4821">
+        <label>Vehicle type</label><div class="kinds" id="vKinds"></div>
+        <label>Colour</label><div class="swatches" id="vSw"></div>
+        <label>Real photo (optional) — upload a picture of the vehicle</label><input type="file" id="vPhoto" accept="image/*" onchange="loadPhoto(this)">
+        <div class="stage" id="vPrev" style="margin-top:12px"></div>
+        <button class="btn" style="margin-top:14px" onclick="addVehicle()">Add Vehicle</button>
+        <div class="msg" id="vehMsg"></div>
+      </div>
+      <div class="panel"><h3>Registered Vehicles</h3><table id="vehTable"></table></div>
+    </section>
+
+    <!-- PARKING SPACES -->
+    <section class="view" id="view-spaces">
+      <div class="panel" style="max-width:520px">
+        <h3>➕ Add Parking Space</h3>
+        <div class="row">
+          <div style="flex:1;min-width:110px"><label>Zone</label>
+            <select id="spZone" onchange="syncSpType()"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option></select></div>
+          <div style="flex:1;min-width:130px"><label>Zone Type</label>
+            <select id="spType"><option>Four-Wheeler</option><option>Two-Wheeler</option></select></div>
+          <div style="flex:1;min-width:110px"><label>Number</label><input id="spNum" type="number" min="1" value="9"></div>
+          <button class="btn" style="margin-top:18px" onclick="addSpace()">Add Space</button>
+        </div>
+        <div class="msg" id="admMsg"></div>
+      </div>
+      <div class="panel"><h3>Manage Spaces</h3><table id="spaceTable"></table></div>
+    </section>
+
+    <!-- PAYMENTS (demo only) -->
+    <section class="view" id="view-payments">
+      <div class="demo-strip">PAYMENT </div>
+      <div class="panel">
+        <h3>🔎 Filter Transactions</h3>
+        <div class="filters">
+          <div><label for="fFrom">From date</label><input type="date" id="fFrom" onchange="admPayApply()"></div>
+          <div><label for="fTo">To date</label><input type="date" id="fTo" onchange="admPayApply()"></div>
+          <div><label for="fUser">User</label><select id="fUser" onchange="admPayApply()"><option value="">All users</option></select></div>
+          <div><label for="fStatus">Payment status</label><select id="fStatus" onchange="admPayApply()"><option value="">All statuses</option><option value="successful">Successful</option><option value="pending">Pending</option><option value="failed">Failed</option></select></div>
+          <button class="btn ghost" onclick="admPayReset()">Reset filters</button>
+        </div>
+        <div id="admPayError"></div>
+      </div>
+      <div class="cards" id="admPayCards"></div>
+      <div class="panel"><h3>💳 Payment Transactions</h3><div class="count" id="admPayCount"></div><div class="table-wrap"><table class="stack" id="admPayTable"><tr><td><div class="loading"><span class="spin"></span> Loading transactions…</div></td></tr></table></div></div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="view" id="view-reports">
+      <div class="cards" id="reportCards"></div>
+      <div class="grid2">
+        <div class="panel"><h3>Revenue by Vehicle Type</h3><table id="revTypeTable"></table></div>
+        <div class="panel"><h3>Revenue by Zone</h3><table id="revZoneTable"></table></div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h3>Daily Revenue</h3><table id="revDailyTable"></table></div>
+        <div class="panel"><h3>Monthly Revenue</h3><table id="revMonthlyTable"></table></div>
+      </div>
+      <div class="panel">
+        <h3>Transaction Log
+          <button class="btn sm ghost" style="float:right" onclick="exportCSV()">⬇ Export CSV</button>
+        </h3>
+        <table id="txTable"></table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<script src="common.js"></script>
+<script src="payments-common.js"></script>
+<script src="admin-payments.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

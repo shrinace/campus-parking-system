@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign in — Smart Campus Parking Management System</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="logo"><div class="mark">🅿️</div><div><b>Smart Campus Parking</b><small>Management System</small></div></div>
+
+    <div class="info" id="resume" style="display:none"></div>
+
+    <div class="tabs" style="grid-template-columns:1fr 1fr 1fr">
+      <button class="on" id="tabUser" onclick="showTab('user')">👤 User</button>
+      <button id="tabAdmin" onclick="showTab('admin')">🛠️ Admin</button>
+      <button id="tabReg" onclick="showTab('reg')">📝 Register</button>
+    </div>
+
+    <div class="tabpane on" id="paneUser">
+      <label>Email</label><input id="uEmail" type="email" autocomplete="username" placeholder="you@campus.edu">
+      <label>Password</label><input id="uPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login('user')">
+      <button class="btn block" style="margin-top:16px" onclick="login('user')">Sign in as User →</button>
+    </div>
+
+    <div class="tabpane" id="paneAdmin">
+      <p style="color:var(--mut);font-size:13px;margin-top:10px;line-height:1.5">Administrator console: parking spaces, users, vehicles, entry / exit, reservations and revenue reports.</p>
+      <label>Admin email</label><input id="aEmail" type="email" autocomplete="username">
+      <label>Password</label><input id="aPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login('admin')">
+      <button class="btn block" style="margin-top:16px" onclick="login('admin')">Sign in as Admin →</button>
+    </div>
+
+    <div class="tabpane" id="paneReg">
+      <label>Full name</label><input id="rName" autocomplete="name">
+      <label>I am a</label>
+      <select id="rCat"><option>Student</option><option>Faculty</option><option>Staff</option><option>Visitor</option></select>
+      <label>Contact (phone, optional)</label><input id="rContact" autocomplete="tel">
+      <label>Email</label><input id="rEmail" type="email" autocomplete="email">
+      <label>Password</label><input id="rPass" type="password" autocomplete="new-password" placeholder="min 8 characters, letters + a number">
+      <button class="btn block" style="margin-top:16px" onclick="register()">Create account →</button>
+    </div>
+
+    <div class="msg" id="loginMsg"></div>
+  </div>
+</div>
+
+<script src="common.js"></script>
+<script>
+function showTab(t){
+  [['user','tabUser','paneUser'],['admin','tabAdmin','paneAdmin'],['reg','tabReg','paneReg']].forEach(([k,b,p])=>{
+    $(b).classList.toggle('on', k===t); $(p).classList.toggle('on', k===t); });
+  $('loginMsg').classList.remove('show');
+}
+const goHome = u => { location.href = u.role==='admin' ? 'admin.html' : 'user.html'; };
+async function login(as){
+  const pre = as==='admin' ? 'a' : 'u';
+  try{ const r = await API.post('/api/auth/login', {email: val(pre+'Email'), password: val(pre+'Pass'), as}); goHome(r.user); }
+  catch(e){ flash($('loginMsg'), '⚠ '+e.message, false); }
+}
+async function register(){
+  try{ const r = await API.post('/api/auth/register', {name: val('rName'), category: val('rCat'), contact: val('rContact'), email: val('rEmail'), password: val('rPass')}); goHome(r.user); }
+  catch(e){ flash($('loginMsg'), '⚠ '+e.message, false); }
+}
+(async function init(){                         // already signed in? offer a shortcut instead of forcing a redirect
+  try{
+    const r = await API.get('/api/auth/me'), u = r.user;
+    const box = $('resume'); box.style.display = 'block';
+    box.innerHTML = `You are signed in as <b>${esc(u.name)}</b>. <a href="${u.role==='admin'?'admin.html':'user.html'}" style="color:var(--acc)">Continue</a> · <a href="#" onclick="logout();return false" style="color:var(--acc)">Sign out</a>`;
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

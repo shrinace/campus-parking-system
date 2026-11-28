@@ -1,0 +1,11 @@
+const r = require('express').Router();
+const c = require('../controllers/reportController');
+const { asyncHandler: h } = require('../middleware/error');
+const { requireRole } = require('../middleware/auth');
+r.use(requireRole('admin'));
+r.get('/summary', h(c.summary));
+r.get('/daily', h(c.daily));
+r.get('/monthly', h(c.monthly));
+r.get('/transactions', h(c.transactions));
+r.get('/export.csv', h(c.exportCsv));
+module.exports = r;
