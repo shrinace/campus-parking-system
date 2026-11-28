@@ -1,5 +1,6 @@
 # Smart Campus Parking Management System — Full-Stack
 
+**Live demo:** https://campus-parking-system-production.up.railway.app
 Express + MySQL + JWT (HttpOnly cookie) backend serving your original HTML/CSS/JS dashboards.
 No browser storage is used for data: everything lives in MySQL (`campus_parking`).
 
@@ -34,10 +35,9 @@ npm run db:setup
 
 | Account | Password |
 |---|---|
-| admin@campus.edu | Admin@123 |
 | aisha@campus.edu · sharma@campus.edu · imran@campus.edu · guest@campus.edu | User@123 |
 
-New users can self-register on the sign-in page; admins can also add users (email + initial password) in the Users tab. **Change the seed passwords before any real use.**
+New users can self-register on the sign-in page; admins can also add users (email + initial password) in the Users tab.
 
 ## Tests
 ```
