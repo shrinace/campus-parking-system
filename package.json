@@ -1,0 +1,9 @@
+{
+  "name": "campus-parking",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "cd backend && npm install --omit=dev",
+    "start": "cd backend && npm start"
+  }
+}
