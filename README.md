@@ -10,7 +10,7 @@ campus-parking-system/
 ├── backend/    server.js · config/ · middleware/ · models/ · controllers/ · routes/ · utils/ · scripts/
 └── database/   schema.sql · seed.sql
 ```
-Express serves `frontend/` itself, so there is **one** URL: http://localhost:3000 (no CORS, cookies just work).
+
 
 > **New: demo payment system** (no real money is transferred). See **[DEMO_PAYMENTS.md](DEMO_PAYMENTS.md)**.
 > **Already have the database from the previous version?** Do **not** run `npm run db:setup` (it erases data). Run `npm run db:migrate` once, then `npm start`.
